@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Controlo | {{ tournament.name }}{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">CONTROLO DO NON STOP</div><h1>{{ tournament.name }}</h1><p class="muted mb-0">{{ tournament.category }} · {{ tournament.courts }} campos · {{ tournament.total_minutes }} minutos</p></div><a class="btn btn-outline-lime" href="/torneios/{{ tournament.id }}/plano">Ver plano completo</a></div>
+{% if current %}
+<div class="row g-4"><div class="col-12 col-xl-8"><section class="panel"><div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3"><div><div class="eyebrow">RONDA ATUAL</div><h2 class="h4 fw-bold mb-0">Ronda {{ current.number }}</h2></div><div class="text-end"><div class="timer-display" id="round-timer" data-remaining="{{ remaining or 0 }}">--:--</div><small class="timer-alert" id="round-timer-alert" hidden>Tempo terminado — os jogos podem continuar</small></div></div>
+{% for match in current.matches %}<div class="match-control-card mb-3"><div class="d-flex justify-content-between align-items-center mb-2"><span class="count-pill">Campo {{ match.court_number }}</span>{% if match.score_a is not none %}<span class="status-label">Resultado registado</span>{% else %}<span class="muted small">Por jogar</span>{% endif %}</div><div class="match-score-row"><div class="match-team match-team-a"><strong>{{ match.team_a.name }}</strong></div><form class="d-flex align-items-center justify-content-center gap-2 result-autosave" method="post" action="/jogos/{{ match.id }}/resultado"><input class="form-control score-input" type="number" min="0" name="score_a" value="{{ match.score_a if match.score_a is not none else '' }}" required aria-label="Jogos da primeira equipa"><span class="muted fw-bold">–</span><input class="form-control score-input" type="number" min="0" name="score_b" value="{{ match.score_b if match.score_b is not none else '' }}" required aria-label="Jogos da segunda equipa"></form><div class="match-team match-team-b"><strong>{{ match.team_b.name }}</strong></div></div></div>{% endfor %}
+<div class="round-actions mt-3">
+<form method="post" action="/torneios/{{ tournament.id }}/iniciar-ronda"><button class="btn btn-lime">{% if current.status == 'Em curso' %}Ronda em curso{% elif current.status == 'Pausada' %}Retomar cronómetro{% else %}Iniciar cronómetro{% endif %}</button></form>
+<form method="post" action="/torneios/{{ tournament.id }}/pausar-ronda"><button class="btn btn-outline-lime" {% if current.status != 'Em curso' %}disabled{% endif %}>Pausar cronómetro</button></form>
+<form method="post" action="/torneios/{{ tournament.id }}/proxima-ronda"><button class="btn btn-outline-lime">{% if current.number < tournament.rounds|length %}Terminar ronda e iniciar próxima →{% else %}Terminar última ronda{% endif %}</button></form>
+<form method="post" action="/torneios/{{ tournament.id }}/voltar-ronda-atual" onsubmit="return confirm('{% if current.number == 1 %}Queres voltar ao planeamento do Non Stop? Os resultados serão mantidos.{% else %}Queres voltar à ronda {{ current.number - 1 }}? Os resultados serão mantidos.{% endif %}');"><button class="btn btn-outline-lime">← Voltar</button></form>
+</div>
+</section></div><div class="col-12 col-xl-4"><section class="panel"><div class="eyebrow mb-1">CLASSIFICAÇÃO PROVISÓRIA</div><h2 class="h4 fw-bold mb-3">Classificação</h2><div class="table-responsive"><table class="table align-middle standings-table"><thead><tr><th>#</th><th>Equipa</th><th>V</th><th>PM</th><th>PS</th><th>Dif.</th></tr></thead><tbody>{% for item in standings %}<tr><td>{{ loop.index }}</td><td class="fw-semibold">{{ item.team.name }}</td><td>{{ item.wins }}</td><td>{{ item['for'] }}</td><td>{{ item['against'] }}</td><td>{{ item['for'] - item['against'] }}</td></tr>{% endfor %}</tbody></table></div></section></div></div>
+<details class="panel mt-4"><summary class="fw-bold">Editar resultados de outras rondas</summary><p class="muted small mt-2">Podes corrigir resultados de qualquer ronda. A classificação é recalculada automaticamente.</p>
+{% for old_round in tournament.rounds if old_round.number != current.number %}<div class="round-plan-block mt-3"><h3 class="h6 fw-bold">Ronda {{ old_round.number }}</h3>{% for match in old_round.matches %}<form class="d-flex flex-wrap align-items-center gap-2 py-2 result-autosave" method="post" action="/jogos/{{ match.id }}/resultado"><span class="muted small">Campo {{ match.court_number }}</span><strong class="flex-grow-1">{{ match.team_a.name }} <span class="muted">vs</span> {{ match.team_b.name }}</strong><input class="form-control score-input" type="number" min="0" name="score_a" value="{{ match.score_a if match.score_a is not none else '' }}" required aria-label="Jogos da primeira equipa"><span>–</span><input class="form-control score-input" type="number" min="0" name="score_b" value="{{ match.score_b if match.score_b is not none else '' }}" required aria-label="Jogos da segunda equipa"><span class="small muted save-status" aria-live="polite">Auto-guardar</span></form>{% endfor %}</div>{% endfor %}
+</details>
+{% else %}{% if tournament.status == 'Concluído' %}<section class="panel final-ready-panel"><div class="eyebrow">NON STOP TERMINADO</div><h2 class="h3 fw-bold mb-2">Todas as rondas foram concluídas!</h2><p class="muted">Os resultados estão guardados. Consulta a classificação final e o pódio deste Non Stop.</p>
+<section class="panel final-rounds-panel">
+  <div class="eyebrow">CONFIRMAÇÃO DOS RESULTADOS</div>
+  <h2 class="h4 fw-bold mb-3">Resumo de todas as rondas</h2>
+  {% for round_obj in rounds %}
+  <div class="final-round-summary">
+    <div class="final-round-heading">
+      <strong>Ronda {{ round_obj.number }}</strong>
+      <span>{{ round_obj.matches|length }} jogos</span>
+    </div>
+    {% for match in round_obj.matches %}
+    <div class="final-round-match"><span class="final-match-court">Campo {{ match.court_number }}</span><strong>{{ match.team_a.name }}</strong><span class="final-match-score">{% if match.score_a is not none and match.score_b is not none %}{{ match.score_a }} – {{ match.score_b }}{% else %}Por registar{% endif %}</span><strong>{{ match.team_b.name }}</strong></div>
+    {% endfor %}
+  </div>
+  {% endfor %}
+</section>
+<a class="btn btn-lime" href="/torneios/{{ tournament.id }}/classificacao-final">Ver classificação final →</a></section>{% else %}<section class="panel"><div class="eyebrow">PRONTO A COMEÇAR</div><h2 class="h4 fw-bold">O calendário está preparado</h2><p class="muted">Avança para a primeira ronda. O cronómetro só começa quando carregares em iniciar.</p><form method="post" action="/torneios/{{ tournament.id }}/avancar-primeira-ronda"><button class="btn btn-lime">Avançar para ronda 1 →</button></form></section>{% endif %}{% endif %}
+<script>
+(() => {
+  // Guarda automaticamente quando os dois campos ficam preenchidos e válidos.
+  document.querySelectorAll('.result-autosave').forEach(form => {
+    const a = form.querySelector('[name="score_a"]');
+    const b = form.querySelector('[name="score_b"]');
+    const status = form.querySelector('.save-status');
+    if (!a || !b) return;
+    let submitting = false;
+    const saveIfReady = () => {
+      if (submitting || a.value === '' || b.value === '') return;
+      if (Number(a.value) === Number(b.value)) {
+        if (status) {
+          status.textContent = 'Tem de existir uma dupla vencedora';
+          status.classList.add('text-warning');
+        }
+        return;
+      }
+      submitting = true;
+      if (status) status.textContent = 'A guardar…';
+      form.requestSubmit();
+    };
+    a.addEventListener('change', saveIfReady);
+    b.addEventListener('change', saveIfReady);
+  });
+})();
+(() => { const el=document.getElementById('round-timer'); if(!el) return; let seconds=Number(el.dataset.remaining||0); const alert=document.getElementById('round-timer-alert');const render=()=>{const m=Math.floor(seconds/60),s=seconds%60;el.textContent=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;if(alert)alert.hidden=seconds>0;};render(); if({{ 'true' if current and current.status == 'Em curso' else 'false' }}) setInterval(()=>{if(seconds>0)seconds--;render();},1000); })();
+</script>
+{% endblock %}

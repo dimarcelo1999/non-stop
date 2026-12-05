@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Classificação final | {{ tournament.name }}{% endblock %}
+{% block content %}
+<div class="final-page">
+  <div class="final-topline"><span class="eyebrow">PADEL MANAGER · NEXT PADEL</span><span class="final-complete">NON STOP TERMINADO</span></div>
+  <section class="panel final-completion-notice">
+    <h2 class="h4 fw-bold mb-2">Todas as rondas foram concluídas!</h2>
+    <p class="mb-0">Os resultados estão guardados. Consulta a classificação final e o pódio deste Non Stop.</p>
+  </section>
+  
+  <section class="final-hero panel">
+    <div class="final-confetti" aria-hidden="true">✦　✧　✦　✧　✦</div>
+    <div class="eyebrow">🏆 &nbsp; RESULTADO OFICIAL</div>
+    <h1>{{ 'Vencedoras!' if tournament.category == 'Femininos' else 'Vencedores!' }}</h1>
+    {% if champion %}
+    <div class="champion-trophy" aria-hidden="true">🏆</div>
+    <div class="champion-label">1.º LUGAR</div>
+    <div class="champion-name">{{ champion.team.name }}</div>
+    <div class="champion-stats"><span><b>{{ champion.wins }}</b><small>VITÓRIAS</small></span><span><b>{{ champion['for'] }}</b><small>JOGOS MARCADOS</small></span><span><b>{{ champion['for'] - champion['against'] }}</b><small>DIFERENÇA</small></span></div>
+    {% else %}<p class="muted">Não existem equipas para apresentar.</p>{% endif %}
+  </section>
+  <section class="panel final-ranking-panel">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3"><div><div class="eyebrow">CLASSIFICAÇÃO OFICIAL</div><h2 class="h4 fw-bold mb-0">Classificação final</h2></div><span class="category-tag">{{ tournament.category }}</span></div>
+    <div class="table-responsive"><table class="table align-middle standings-table final-standings-table"><thead><tr><th>#</th><th>Equipa</th><th>V</th><th>PM</th><th>PS</th><th>Dif.</th></tr></thead><tbody>
+    {% for item in standings %}<tr class="{% if loop.index == 1 %}rank-first{% elif loop.index == 2 %}rank-second{% elif loop.index == 3 %}rank-third{% endif %}"><td>{% if loop.index == 1 %}🥇{% elif loop.index == 2 %}🥈{% elif loop.index == 3 %}🥉{% else %}{{ loop.index }}{% endif %}</td><td class="fw-semibold">{{ item.team.name }}{% if loop.index == 1 %}<span class="champion-inline"> {{ 'VENCEDORAS' if tournament.category == 'Femininos' else 'VENCEDORES' }}</span>{% endif %}</td><td>{{ item.wins }}</td><td>{{ item['for'] }}</td><td>{{ item['against'] }}</td><td>{{ item['for'] - item['against'] }}</td></tr>{% endfor %}
+    </tbody></table></div>
+  </section>
+  <div class="final-footer"><div><strong>{{ tournament.name }}</strong><span>{{ tournament.event_date.strftime('%d/%m/%Y') if tournament.event_date else '' }} · {{ tournament.category }} · {{ tournament.courts }} campos · {{ tournament.total_minutes }} min</span></div><div class="d-flex flex-wrap gap-2"><form method="post" action="/torneios/{{ tournament.id }}/voltar-ultima-ronda" onsubmit="return confirm('Queres voltar à última ronda? Os resultados atuais serão mantidos e poderás corrigi-los.');"><button class="btn btn-outline-lime" type="submit">← Voltar à última ronda</button></form><a class="btn btn-outline-lime" href="/torneios/{{ tournament.id }}/controlo">Voltar ao controlo</a><form method="post" action="/torneios/{{ tournament.id }}/reiniciar" onsubmit="return confirm('Queres reiniciar este Non Stop? Os resultados serão apagados e as duplas e configurações serão mantidas.');"><button class="btn btn-lime" type="submit">Reiniciar Non Stop</button></form></div></div>
+</div>
+{% endblock %}

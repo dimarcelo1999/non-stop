@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Gerar Equipas | Padel Manager{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">FERRAMENTA RÁPIDA</div><h1>Gerar Equipas</h1><p class="muted mb-0">Forma duplas sem criar ou iniciar um Non Stop.</p></div><span class="live-pill">● INDEPENDENTE DOS TORNEIOS</span></div>
+{% if error %}<div class="alert alert-warning">{{ error }}</div>{% endif %}
+<section class="panel mb-4">
+ <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3"><div><div class="eyebrow mb-2">LISTA DE JOGADORES</div><h2 class="h4 fw-bold mb-1">Adicionar jogadores</h2><p class="muted small mb-0">Introduz os nomes individualmente. Podes preencher até 8 jogadores em cada lado.</p></div><span class="count-pill">Máximo 8 por lado</span></div>
+ <form method="post" action="/equipas/gerar">
+  <div class="row g-3">
+   <div class="col-12 col-lg-6"><div class="player-side-card"><div class="player-side-heading"><span class="player-side-dot"></span><strong>Lado esquerdo</strong><span class="muted small">8 lugares</span></div><div class="player-input-grid">
+    {% for value in left_values %}<div class="player-input-wrap"><label for="left_{{ loop.index }}">{{ loop.index }}</label><input class="form-control player-name-input" id="left_{{ loop.index }}" name="left_{{ loop.index }}" type="text" maxlength="40" placeholder="Jogador {{ loop.index }}" value="{{ value }}"></div>{% endfor %}
+   </div></div></div>
+   <div class="col-12 col-lg-6"><div class="player-side-card"><div class="player-side-heading"><span class="player-side-dot"></span><strong>Lado direito</strong><span class="muted small">8 lugares</span></div><div class="player-input-grid">
+    {% for value in right_values %}<div class="player-input-wrap"><label for="right_{{ loop.index }}">{{ loop.index }}</label><input class="form-control player-name-input" id="right_{{ loop.index }}" name="right_{{ loop.index }}" type="text" maxlength="40" placeholder="Jogador {{ loop.index }}" value="{{ value }}"></div>{% endfor %}
+   </div></div></div>
+  </div>
+  <div class="player-form-footer"><span class="muted small">Não precisas de preencher todos os espaços.</span><button class="btn btn-lime"><svg class="team-symbol" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="3"/><path d="M3.5 19v-1.2A5.5 5.5 0 0 1 9 12.3a5.5 5.5 0 0 1 5.5 5.5V19"/><path d="M16 4.3a3 3 0 0 1 0 5.8M17 12.5a5.3 5.3 0 0 1 3.5 5V19"/></svg> Gerar equipas</button></div>
+ </form>
+</section>
+<section class="panel"><div class="d-flex justify-content-between align-items-center mb-3"><div><div class="eyebrow">RESULTADO</div><h2 class="h4 fw-bold mb-0">Equipas geradas</h2></div>{% if generated_teams %}<span class="count-pill">{{ generated_teams|length }} duplas</span>{% endif %}</div>
+ {% if generated_teams %}<div class="generated-team-list">{% for team in generated_teams %}<div class="generated-team"><div class="generated-team-title">Equipa {{ loop.index }}</div><div class="generated-team-players"><strong>{{ team[0] }}</strong><span class="team-plus">+</span><strong>{{ team[1] }}</strong></div></div>{% endfor %}</div>{% if leftovers %}<div class="mt-3"><div class="eyebrow mb-2">SEM DUPLA</div><p class="muted small mb-0">{{ leftovers|join(', ') }}</p></div>{% endif %}<form method="post" action="/equipas/gerar" class="mt-3">{% for value in left_values %}<input type="hidden" name="left_{{ loop.index }}" value="{{ value }}">{% endfor %}{% for value in right_values %}<input type="hidden" name="right_{{ loop.index }}" value="{{ value }}">{% endfor %}<button class="btn btn-outline-lime w-100">↻ Baralhar novamente</button></form>
+ {% else %}<div class="empty-state"><div class="empty-icon"><svg class="team-symbol" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="3"/><path d="M3.5 19v-1.2A5.5 5.5 0 0 1 9 12.3a5.5 5.5 0 0 1 5.5 5.5V19"/><path d="M16 4.3a3 3 0 0 1 0 5.8M17 12.5a5.3 5.3 0 0 1 3.5 5V19"/></svg></div><h3 class="h5">Ainda não há equipas</h3><p class="muted mb-0">Adiciona os jogadores e carrega em “Gerar equipas”.</p></div>{% endif %}
+</section>
+{% endblock %}

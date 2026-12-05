@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171817">
+  <title>{{ data.name }} | Next Padel</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="/static/styles.css" rel="stylesheet">
+  <style>
+    :root{--spectator-bg:#171817;--spectator-panel:#242624;--spectator-panel2:#2e302d;--spectator-line:#41443e;--spectator-lime:#e0e98b;--spectator-white:#fef8f3;--spectator-muted:#aaa9a5}
+    *{box-sizing:border-box}body.public-mode{margin:0;background:var(--spectator-bg);color:var(--spectator-white);font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+    .spectator-wrap{width:min(1800px,100%);margin:0 auto;padding:clamp(18px,2.4vw,42px)}
+    .spectator-header{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-bottom:24px;border-bottom:1px solid var(--spectator-line);margin-bottom:26px}
+    .spectator-brand{display:flex;align-items:center;gap:13px;font-weight:900;letter-spacing:.1em;font-size:1.05rem}.spectator-brand-mark{display:grid;place-items:center;width:45px;height:45px;border-radius:12px;background:var(--spectator-lime);color:#20211d;font-size:1.45rem;font-weight:950}.spectator-brand small{display:block;color:var(--spectator-muted);font-size:.58rem;letter-spacing:.19em;margin-top:3px}
+    .spectator-live{display:inline-flex;align-items:center;gap:9px;border:1px solid #596044;border-radius:99px;padding:9px 14px;color:var(--spectator-lime);font-size:.72rem;font-weight:900;letter-spacing:.12em;white-space:nowrap}.spectator-live i{width:8px;height:8px;border-radius:50%;background:var(--spectator-lime);box-shadow:0 0 12px #e0e98b88}
+    .spectator-title-row{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:26px}.spectator-eyebrow{color:var(--spectator-lime);font-size:.7rem;font-weight:900;letter-spacing:.17em;text-transform:uppercase}.spectator-title{font-size:clamp(1.8rem,4vw,3.3rem);line-height:1.05;font-weight:900;margin:8px 0}.spectator-meta{color:var(--spectator-muted);font-size:clamp(.85rem,1.3vw,1.05rem)}
+    .spectator-btn{border:1px solid var(--spectator-line);background:var(--spectator-panel);color:var(--spectator-white);border-radius:9px;padding:10px 14px;font-weight:750;cursor:pointer}.spectator-btn:hover{border-color:var(--spectator-lime);color:var(--spectator-lime)}
+    .spectator-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(360px,1fr);gap:22px;align-items:start}.spectator-panel{background:var(--spectator-panel);border:1px solid var(--spectator-line);border-radius:16px;padding:clamp(17px,2vw,28px);min-width:0}.spectator-panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:19px}.spectator-panel h2{font-size:clamp(1.05rem,1.7vw,1.45rem);font-weight:850;margin:4px 0 0}.spectator-round-tag{background:#3a3e2e;color:var(--spectator-lime);border:1px solid #5b6440;border-radius:8px;padding:7px 10px;font-size:.72rem;font-weight:850;white-space:nowrap}
+    .spectator-timer{font-size:clamp(1.5rem,3vw,2.4rem);font-weight:900;letter-spacing:.04em;font-variant-numeric:tabular-nums;color:var(--spectator-lime)}.spectator-matches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.spectator-match{background:var(--spectator-panel2);border:1px solid #454840;border-radius:12px;padding:17px;min-width:0}.spectator-court{color:var(--spectator-lime);font-size:.68rem;font-weight:900;letter-spacing:.13em;margin-bottom:14px}.spectator-match-row{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center}.spectator-team{font-size:clamp(.9rem,1.3vw,1.12rem);font-weight:800;line-height:1.25;overflow-wrap:anywhere}.spectator-team:last-child{text-align:right}.spectator-score{font-size:clamp(1.25rem,2vw,1.8rem);font-weight:950;white-space:nowrap;color:var(--spectator-lime);font-variant-numeric:tabular-nums}.spectator-vs{font-size:1rem;color:var(--spectator-muted);font-weight:800}
+    .spectator-table{width:100%;border-collapse:collapse;font-size:clamp(.78rem,1.05vw,.98rem)}.spectator-table th{text-align:left;color:var(--spectator-muted);font-size:.68rem;letter-spacing:.09em;font-weight:850;padding:0 9px 12px;border-bottom:1px solid var(--spectator-line);white-space:nowrap}.spectator-table td{padding:13px 9px;border-bottom:1px solid #393c37;font-weight:650}.spectator-table tr:last-child td{border-bottom:0}.spectator-table .position{color:var(--spectator-lime);font-weight:950;width:32px}.spectator-table .wins{text-align:center;color:var(--spectator-lime);font-weight:900}.spectator-table .numeric{text-align:right;font-variant-numeric:tabular-nums}
+    .spectator-rounds{margin-top:22px}.spectator-round-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.spectator-round-card{background:var(--spectator-panel2);border:1px solid #454840;border-radius:11px;padding:14px}.spectator-round-card h3{font-size:.92rem;font-weight:850;margin:0 0 10px;color:var(--spectator-lime)}.spectator-round-line{display:grid;grid-template-columns:55px minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;padding:8px 0;border-top:1px solid #454840;font-size:.78rem}.spectator-round-line strong{overflow-wrap:anywhere}.spectator-round-line strong:last-child{text-align:right}.spectator-round-score{font-weight:900;white-space:nowrap}.spectator-round-court{font-size:.65rem;color:var(--spectator-muted);font-weight:800}
+    .spectator-final{padding:22px;border:1px solid #626b43;background:linear-gradient(135deg,#303426,#242624);border-radius:15px;margin-bottom:20px}.spectator-final strong{display:block;color:var(--spectator-lime);font-size:.72rem;letter-spacing:.16em;margin-bottom:7px}.spectator-final h2{font-size:clamp(1.5rem,3vw,2.3rem);font-weight:950;margin:0}.spectator-final p{color:var(--spectator-muted);margin:7px 0 0}.spectator-empty{padding:30px;text-align:center;color:var(--spectator-muted);background:var(--spectator-panel2);border-radius:12px}
+    .spectator-footer{display:flex;justify-content:space-between;gap:12px;color:#777b72;font-size:.7rem;margin-top:24px;padding-top:16px;border-top:1px solid var(--spectator-line)}
+    @media(max-width:950px){.spectator-grid{grid-template-columns:1fr}.spectator-matches{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:560px){.spectator-wrap{padding:15px}.spectator-header{margin-bottom:20px}.spectator-title-row{align-items:flex-start;flex-direction:column}.spectator-matches,.spectator-round-list{grid-template-columns:1fr}.spectator-panel{padding:15px}.spectator-round-line{grid-template-columns:48px minmax(0,1fr) auto minmax(0,1fr);font-size:.72rem}.spectator-footer{flex-direction:column}}
+    @media(min-width:1400px){.spectator-wrap{padding:38px}.spectator-match{padding:23px}.spectator-panel{padding:30px}.spectator-grid{gap:26px}}
+    body.public-mode.tv-mode .spectator-wrap{width:100%;max-width:1800px;margin:0 auto;padding:24px}
+    body.public-mode.tv-mode .spectator-title{font-size:clamp(28px,2.4vw,48px)}
+    body.public-mode.tv-mode .spectator-grid{display:flex;flex-direction:row;align-items:flex-start;gap:18px}
+body.public-mode.tv-mode .spectator-grid > *:first-child{width:61%;flex:0 0 61%;min-width:0}
+body.public-mode.tv-mode .spectator-grid > *:last-child{width:39%;flex:0 0 39%;min-width:0}
+body.public-mode.tv-mode .spectator-matches{display:flex;flex-wrap:wrap}
+body.public-mode.tv-mode .spectator-match{width:calc(50% - 6px);flex:0 0 calc(50% - 6px)}
+body.public-mode.tv-mode .spectator-round-list{display:flex;flex-wrap:wrap}
+body.public-mode.tv-mode .spectator-round-card{width:calc(50% - 6px);flex:0 0 calc(50% - 6px)}
+    body.public-mode.tv-mode .spectator-panel{padding:20px}
+    body.public-mode.tv-mode .spectator-match{padding:16px}
+    body.public-mode.tv-mode .spectator-team{font-size:clamp(14px,1.05vw,21px)}
+    body.public-mode.tv-mode .spectator-table{font-size:clamp(13px,.9vw,18px)}
+    body.public-mode.tv-mode .spectator-matches{gap:12px}
+    body.public-mode.tv-mode .spectator-rounds{margin-top:18px}
+    body.public-mode.tv-mode .spectator-round-line{font-size:clamp(12px,.75vw,16px)}
+    @media(max-width:1000px){body.public-mode.tv-mode .spectator-grid{grid-template-columns:1fr}}
+    @media(max-width:650px){body.public-mode.tv-mode .spectator-matches,body.public-mode.tv-mode .spectator-round-list{grid-template-columns:1fr}}
+  </style>
+</head>
+<body class="public-mode">
+<div class="spectator-wrap" id="spectator-app">
+  <header class="spectator-header">
+    <div class="spectator-brand"><span class="spectator-brand-mark">N</span><span>NEXT PADEL<small>PADEL MANAGER</small></span></div>
+    <div class="d-flex align-items-center gap-2"><span class="spectator-live" id="live-state"><i></i> MODO ESPETADOR</span><button class="spectator-btn" id="fullscreen-btn" type="button">Ecrã inteiro</button></div>
+  </header>
+  <div id="spectator-content"></div>
+  <footer class="spectator-footer"><span> NEXT PADEL · ACOMPANHAMENTO DO NON STOP</span><span id="connection-state">Ligação em direto</span></footer>
+</div>
+<script>
+(() => {
+  const token = {{ token|tojson }};
+  const initialData = {{ data|tojson }};
+  const content = document.getElementById('spectator-content');
+  const connectionState = document.getElementById('connection-state');
+  let timerInterval = null;
+  let timerSeconds = 0;
+  let timerRunning = false;
+  const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const score = m => m.score_a !== null && m.score_b !== null ? `${m.score_a} – ${m.score_b}` : 'vs';
+  function render(data) {
+    const finished = data.status === 'Concluído';
+    const current = data.current;
+    document.title = `${data.name} | Next Padel`;
+    document.getElementById('live-state').innerHTML = `<i></i>${finished ? 'NON STOP TERMINADO' : (current ? 'NON STOP EM DIRETO' : 'EM PREPARAÇÃO')}`;
+    const currentMatches = current ? current.matches.map(m => `<article class="spectator-match"><div class="spectator-court">CAMPO ${m.court}</div><div class="spectator-match-row"><strong class="spectator-team">${esc(m.team_a)}</strong><span class="spectator-score">${esc(score(m))}</span><strong class="spectator-team">${esc(m.team_b)}</strong></div></article>`).join('') : '';
+    const standingsRows = data.standings.map(item => `<tr><td class="position">${item.position}</td><td>${esc(item.team)}</td><td class="wins">${item.wins}</td><td class="numeric">${item.for}</td><td class="numeric">${item.against}</td><td class="numeric">${item.difference > 0 ? '+' : ''}${item.difference}</td></tr>`).join('');
+    const rounds = data.rounds.map(r => `<article class="spectator-round-card"><h3>RONDA ${r.number}</h3>${r.matches.map(m => `<div class="spectator-round-line"><span class="spectator-round-court">C.${m.court}</span><strong>${esc(m.team_a)}</strong><span class="spectator-round-score">${esc(score(m))}</span><strong>${esc(m.team_b)}</strong></div>`).join('')}</article>`).join('');
+    const champion = finished && data.standings.length ? data.standings[0] : null;
+    const finalBlock = finished ? `<section class="spectator-final"><strong>NON STOP TERMINADO</strong><h2>${champion ? `Vencedor${data.category === 'Femininos' ? 'as' : 'es'}: ${esc(champion.team)}` : 'Todas as rondas foram concluídas!'}</h2><p>Todas as rondas foram concluídas. Os resultados estão guardados.</p></section>` : '';
+    const timer = current && current.status === 'Em curso' ? `<div class="spectator-timer" id="spectator-timer">--:--</div>` : `<span class="spectator-round-tag">${current ? (current.status === 'Pausada' ? 'RONDA PAUSADA' : 'RONDA POR INICIAR') : (finished ? 'RESULTADOS FINAIS' : 'AGUARDA INÍCIO')}</span>`;
+    content.innerHTML = `
+      <section class="spectator-title-row"><div><div class="spectator-eyebrow">${esc(data.category)} · ${esc(data.event_date)} · ${data.courts} CAMPOS</div><h1 class="spectator-title">${esc(data.name)}</h1><div class="spectator-meta">${finished ? 'Classificação final' : 'Acompanha os jogos e a classificação do Non Stop'}</div></div></section>
+      ${finalBlock}
+      <div class="spectator-grid">
+        <section class="spectator-panel"><div class="spectator-panel-head"><div><div class="spectator-eyebrow">${current ? 'RONDA ATUAL' : 'CALENDÁRIO'}</div><h2>${current ? `Ronda ${current.number}` : (finished ? 'Rondas concluídas' : 'À espera da primeira ronda')}</h2></div>${timer}</div>
+          ${currentMatches ? `<div class="spectator-matches">${currentMatches}</div>` : `<div class="spectator-empty">${finished ? 'Consulta abaixo o resumo de todas as rondas.' : 'Os jogos desta edição aparecerão aqui assim que a primeira ronda começar.'}</div>`}
+        </section>
+        <section class="spectator-panel"><div class="spectator-panel-head"><div><div class="spectator-eyebrow">${finished ? 'CLASSIFICAÇÃO FINAL' : 'CLASSIFICAÇÃO PROVISÓRIA'}</div><h2>Classificação</h2></div></div>
+          <div class="table-responsive"><table class="spectator-table"><thead><tr><th>#</th><th>Dupla</th><th style="text-align:center">V</th><th class="numeric">PM</th><th class="numeric">PS</th><th class="numeric">DIF.</th></tr></thead><tbody>${standingsRows}</tbody></table></div>
+        </section>
+      </div>
+      <section class="spectator-panel spectator-rounds"><div class="spectator-panel-head"><div><div class="spectator-eyebrow">HISTÓRICO</div><h2>Todas as rondas</h2></div></div><div class="spectator-round-list">${rounds}</div></section>`;
+    timerSeconds = current ? Number(current.remaining || 0) : 0;
+    timerRunning = !!(current && current.status === 'Em curso');
+    updateTimer();
+  }
+  function updateTimer() {
+    if (timerInterval) clearInterval(timerInterval);
+    const draw = () => {
+      const el = document.getElementById('spectator-timer');
+      if (!el) return;
+      const mins = Math.floor(timerSeconds / 60), secs = timerSeconds % 60;
+      el.textContent = `${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`;
+    };
+    draw();
+    if (timerRunning) timerInterval = setInterval(() => { if (timerSeconds > 0) timerSeconds--; draw(); }, 1000);
+  }
+  async function refresh() {
+    try {
+      const response = await fetch(`/publico/${encodeURIComponent(token)}/dados`, {cache:'no-store'});
+      if (response.status === 404) { content.innerHTML = '<div class="spectator-empty">Este link já não está disponível. O Non Stop foi eliminado.</div>'; connectionState.textContent = 'Link indisponível'; if (source) source.close(); return; }
+      if (!response.ok) throw new Error('Falha ao atualizar');
+      render(await response.json()); connectionState.textContent = 'Ligação em direto';
+    } catch (error) { connectionState.textContent = 'A tentar restabelecer ligação…'; }
+  }
+  render(initialData);
+  let firstEvent = true;
+  const source = new EventSource(`/publico/${encodeURIComponent(token)}/eventos?since={{ revision }}`);
+  source.onopen = () => { connectionState.textContent = 'Ligação em direto'; };
+  source.onmessage = () => { if (firstEvent) { firstEvent = false; return; } refresh(); };
+  source.onerror = () => { connectionState.textContent = 'A tentar restabelecer ligação…'; };
+  document.getElementById('fullscreen-btn').addEventListener('click', async () => {
+    try { if (!document.fullscreenElement) await document.documentElement.requestFullscreen(); else await document.exitFullscreen(); }
+    catch (error) { connectionState.textContent = 'O ecrã inteiro não está disponível neste dispositivo.'; }
+  });
+  const params = new URLSearchParams(location.search);
+  if (params.get('tv') === '1') document.body.classList.add('tv-mode');
+})();
+</script>
+</body>
+</html>

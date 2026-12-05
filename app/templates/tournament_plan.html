@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Plano do Non Stop | Padel Manager{% endblock %}
+{% block content %}
+<div class="page-heading">
+ <div><div class="eyebrow">PLANEAMENTO DO TORNEIO</div><h1>{{ tournament.name }}</h1><p class="muted mb-0">{{ tournament.category }} · {{ tournament.event_date.strftime('%d/%m/%Y') if tournament.event_date else '' }} · {{ tournament.courts }} campos</p></div>
+ <div class="d-flex gap-2 flex-wrap">
+  <a class="btn btn-outline-lime" href="/non-stops">Voltar</a>
+  <a class="btn btn-outline-lime" href="/torneios/{{ tournament.id }}/editar">Editar dados</a>
+  <form method="post" action="/torneios/{{ tournament.id }}/reiniciar" onsubmit="return confirm('Queres mesmo reiniciar este Non Stop? Todos os resultados e tempos das rondas serão apagados. As duplas e as configurações serão mantidas.');">
+    <button class="btn btn-outline-lime" type="submit">Reiniciar Non Stop</button>
+  </form>
+</div>
+</div>
+<div class="row g-3 mb-4">
+ <div class="col-6 col-lg-3"><section class="panel h-100"><div class="eyebrow">DURAÇÃO TOTAL</div><div class="display-6 fw-bold">{{ tournament.total_minutes }}<small class="fs-6 muted"> min</small></div></section></div>
+ <div class="col-6 col-lg-3"><section class="panel h-100"><div class="eyebrow">POR RONDA</div><div class="display-6 fw-bold">{{ tournament.rounds[0].duration_minutes if tournament.rounds else tournament.round_minutes }}<small class="fs-6 muted"> min</small></div></section></div>
+ <div class="col-6 col-lg-3"><section class="panel h-100"><div class="eyebrow">RONDA(S) PLANEADAS</div><div class="display-6 fw-bold">{{ tournament.rounds|length }}</div></section></div>
+ <div class="col-6 col-lg-3"><section class="panel h-100"><div class="eyebrow">EQUIPAS</div><div class="display-6 fw-bold">{{ tournament.teams|length }}</div></section></div>
+</div>
+<section class="panel mb-4 round-plan-section"><div class="eyebrow mb-1">CALENDÁRIO COMPLETO</div><h2 class="h4 fw-bold mb-2">Todas as rondas</h2>
+
+<div class="round-plan-grid">
+{% for round in tournament.rounds %}
+ <article class="round-plan-card"><div class="round-plan-card-head"><h3>Ronda {{ round.number }}</h3></div>
+ <div class="round-plan-matches">{% for match in round.matches %}<div class="round-plan-match"><span class="round-plan-court">Campo {{ match.court_number }}</span><strong>{{ match.team_a.name }} <span>vs</span> {{ match.team_b.name }}</strong></div>{% endfor %}</div></article>
+{% endfor %}
+</div>
+</section>
+<section class="panel mb-4 spectator-share-panel">
+ <div class="eyebrow mb-1">LINK PARA OS JOGADORES</div>
+ <h2 class="h5 fw-bold mb-2">Página de espetador</h2>
+ <p class="muted small mb-3">Partilha este link ou abre-o na televisão do clube. Os jogadores podem acompanhar as rondas e a classificação, sem possibilidade de alterar resultados.</p>
+ <div class="d-flex flex-wrap gap-2 align-items-center">
+  <input class="form-control" id="spectator-link" type="text" readonly value="{{ public_url }}" style="min-width:260px;flex:1">
+  <button class="btn btn-outline-lime" type="button" id="copy-spectator-link">Copiar link</button>
+  <a class="btn btn-outline-lime" href="/publico/{{ tournament.public_token }}?tv=1" target="_blank">Abrir modo TV ↗</a>
+ </div>
+ <small class="muted d-block mt-2" id="copy-link-feedback">O link mantém-se válido até eliminares este Non Stop.</small>
+</section>
+<div class="d-flex flex-wrap gap-2"><a class="btn btn-lime" href="/torneios/{{ tournament.id }}/controlo">Abrir controlo do Non Stop →</a><a class="btn btn-outline-lime" href="/publico/{{ tournament.public_token }}" target="_blank">Ver página pública ↗</a></div>
+<script>
+document.getElementById('copy-spectator-link')?.addEventListener('click', async () => {
+ const field = document.getElementById('spectator-link');
+ try { await navigator.clipboard.writeText(field.value); document.getElementById('copy-link-feedback').textContent = 'Link copiado. Já podes partilhá-lo.'; }
+ catch (error) { field.select(); document.execCommand('copy'); document.getElementById('copy-link-feedback').textContent = 'Link selecionado para copiares.'; }
+});
+</script>
+{% endblock %}

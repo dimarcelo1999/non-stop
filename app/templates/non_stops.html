@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Non Stops | Padel Manager{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">GESTÃO DE TORNEIOS</div><h1>Non Stops</h1><p class="muted mb-0">Cria novos torneios e acompanha os que ainda estão em preparação.</p></div><span class="count-pill">{{ tournaments|length }} em preparação</span></div>
+<div class="row g-4">
+ <div class="col-12"><section class="panel create-non-stop-panel"><div class="eyebrow mb-2">NOVO EVENTO</div><h2 class="h4 fw-bold">Criar Non Stop</h2><p class="muted small">Define os dados do torneio e introduz as equipas iniciais.</p>
+ <form method="post" action="/torneios" class="mt-3">
+  <label class="form-label">Nome do torneio</label><input class="form-control mb-3" name="name" placeholder="Ex.: F5 de sexta-feira" required maxlength="120">
+  <label class="form-label">Categoria</label>
+  <div class="category-choice-grid mb-3">
+   <input class="btn-check" type="radio" name="category" id="category-men" value="Masculinos" checked>
+   <label class="category-choice" for="category-men"><span class="category-choice-icon">♂</span><strong>Masculinos</strong></label>
+   <input class="btn-check" type="radio" name="category" id="category-women" value="Femininos">
+   <label class="category-choice" for="category-women"><span class="category-choice-icon">♀</span><strong>Femininos</strong></label>
+   <input class="btn-check" type="radio" name="category" id="category-mixed" value="Mistos">
+   <label class="category-choice" for="category-mixed"><span class="category-choice-icon">⚤</span><strong>Mistos</strong></label>
+  </div>
+  <label class="form-label">Data</label><input class="form-control mb-3" type="date" name="event_date" value="{{ today }}" required>
+  <label class="form-label">Número de campos</label><select class="form-select mb-3" id="courts-select" name="courts"><option value="2">2 campos</option><option value="3">3 campos</option><option value="4">4 campos</option></select>
+  <div class="row g-3 mb-3 align-items-stretch"><div class="col-md-6"><div class="duration-field-heading"><label class="form-label mb-0">Duração total do Non Stop</label></div><select class="form-select" name="total_minutes" id="total-minutes"><option value="60">60 minutos</option><option value="90">90 minutos</option><option value="120" selected>120 minutos</option><option value="150">150 minutos</option><option value="180">180 minutos</option></select></div><div class="col-md-6"><div class="duration-field-heading"><label class="form-label mb-0">Duração de cada ronda</label><div class="duration-mode-options"><label><input type="radio" name="duration_mode" value="automatic" checked><span>Automática</span></label><label><input type="radio" name="duration_mode" value="manual"><span>Manual</span></label></div></div><input class="form-control" type="text" inputmode="numeric" pattern="[0-9]{1,3}" id="round-duration-select" name="manual_round_minutes" disabled><input type="hidden" name="round_minutes" value="0"></div></div>
+  <datalist id="registered-players">{% for player in players %}<option value="{{ player.name }}">{% endfor %}</datalist>
+  <div class="teams-entry-panel mb-3"><div class="d-flex justify-content-between align-items-center gap-2 mb-3"><div><label class="form-label mb-1">Equipas participantes</label><p class="muted small mb-0">Seleciona um jogador registado ou escreve um nome para este torneio</p></div><span class="teams-entry-mark" id="teams-count">4 EQUIPAS</span></div><div class="teams-input-grid" id="teams-input-grid"></div><p class="muted small mt-3 mb-0">Os nomes escritos aqui ficam associados apenas a este Non Stop. Para guardar jogadores na base de dados do clube, adiciona-os manualmente na aba Jogadores.</p></div>
+  <button class="btn btn-lime w-100">Criar Non Stop →</button>
+ </form></section></div>
+ <div class="col-12"><section class="panel active-non-stops-panel"><div class="d-flex justify-content-between align-items-center mb-3"><div><div class="eyebrow mb-1">TORNEIOS ATIVOS</div><h2 class="h4 fw-bold mb-0">Em preparação</h2></div><span class="count-pill">{{ tournaments|length }} torneios</span></div>
+ {% if tournaments %}{% for t in tournaments %}<div class="tournament-row"><div class="flex-grow-1"><div class="d-flex align-items-center flex-wrap gap-2"><span class="category-tag">{{ t.category }}</span><strong>{{ t.name }}</strong><span class="status-label">{{ t.status }}</span></div><div class="muted small mt-1">{{ t.event_date.strftime('%d/%m/%Y') if t.event_date else 'Sem data' }} · {{ t.courts }} campos · {{ t.teams|length }} equipas · {{ t.total_minutes }} min · {{ (t.rounds[0].duration_minutes if t.rounds else t.round_minutes) }} min/ronda · {{ t.rounds|length }} rondas</div></div><div class="tournament-actions"><a class="btn btn-lime btn-sm" href="/torneios/{{ t.id }}/plano">Ver plano</a><a class="btn btn-outline-lime btn-sm" href="/publico/{{ t.public_token }}" target="_blank">Ver público ↗</a><a class="btn btn-outline-lime btn-sm" href="/torneios/{{ t.id }}/editar">Editar</a><form method="post" action="/torneios/{{ t.id }}/eliminar" onsubmit="return confirm('Tens a certeza de que queres eliminar o Non Stop {{ t.name|e }}? Esta ação não pode ser anulada.')"><input type="hidden" name="return_to" value="/non-stops"><button class="btn btn-outline-danger btn-sm w-100">Eliminar</button></form><form method="post" action="/torneios/{{ t.id }}/concluir"><button class="btn btn-lime btn-sm w-100" onclick="return confirm('Marcar este Non Stop como concluído?')">Concluir</button></form></div></div>{% endfor %}{% else %}<div class="empty-state"><div class="empty-icon">🏆</div><h3 class="h5">Não tens Non Stops em preparação</h3><p class="muted mb-0">Cria o primeiro torneio através do formulário.</p></div>{% endif %}
+ </section></div>
+</div>
+<script>
+(() => {
+ const durationModes=document.querySelectorAll('input[name="duration_mode"]'),roundDurationSelect=document.getElementById('round-duration-select'),roundMinutes=document.querySelector('input[name="round_minutes"]'),totalMinutes=document.getElementById('total-minutes'),courtsForDuration=document.getElementById('courts-select');
+ function updateDuration(clearManual=false){const mode=document.querySelector('input[name="duration_mode"]:checked')?.value||'automatic',manual=mode==='manual',rounds=Number(courtsForDuration.value)*2-1,automaticMinutes=Math.max(1,Math.floor((Number(totalMinutes.value)-3*(rounds-1))/rounds));if(manual){if(clearManual)roundDurationSelect.value='';roundDurationSelect.disabled=false;roundDurationSelect.required=true;roundMinutes.value=roundDurationSelect.value||'0';}else{roundDurationSelect.value=`${automaticMinutes} minutos`;roundDurationSelect.disabled=true;roundDurationSelect.required=false;roundMinutes.value='0';}}
+ durationModes.forEach(input=>input.addEventListener('change',()=>updateDuration(input.value==='manual')));roundDurationSelect.addEventListener('input',()=>{roundMinutes.value=roundDurationSelect.value||'0';});totalMinutes.addEventListener('change',updateDuration);courtsForDuration.addEventListener('change',updateDuration);updateDuration();
+ const courtsSelect = document.getElementById('courts-select');
+ const grid = document.getElementById('teams-input-grid');
+ const count = document.getElementById('teams-count');
+ if (!courtsSelect || !grid || !count) return;
+ function updateTeamInputs() {
+  const totalTeams = Number(courtsSelect.value) * 2;
+  const previous = Array.from(grid.querySelectorAll('input')).map(input => input.value);
+  grid.innerHTML = '';
+  for (let team = 1; team <= totalTeams; team++) {
+   const card = document.createElement('div');
+   card.className = 'team-input-item team-entry-card';
+   const title = document.createElement('div');
+   title.className = 'team-input-label';
+   title.textContent = `Equipa ${team}`;
+   card.appendChild(title);
+   for (let player = 1; player <= 2; player++) {
+    const index = (team - 1) * 2 + (player - 1);
+    const label = document.createElement('label');
+    label.className = 'team-player-label';
+    label.htmlFor = `player-${index + 1}`;
+    label.textContent = `Jogador ${player}`;
+    const input = document.createElement('input');
+    input.className = 'form-control form-control-sm';
+    input.type = 'text';
+    input.id = `player-${index + 1}`;
+    input.name = 'player_names';
+    input.setAttribute('list', 'registered-players');
+    input.autocomplete = 'off';
+    input.maxLength = 120;
+    input.placeholder = 'Pesquisar ou adicionar...';
+    input.required = true;
+    input.value = previous[index] || '';
+    card.append(label, input);
+   }
+   grid.appendChild(card);
+  }
+  count.textContent = `${totalTeams} EQUIPAS`;
+ }
+ courtsSelect.addEventListener('change', () => {updateTeamInputs();updateDuration();});
+ updateTeamInputs();updateDuration();
+})();
+</script>
+{% endblock %}

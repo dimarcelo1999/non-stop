@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Padel Manager | Next Padel{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="/static/styles.css" rel="stylesheet">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="/"><span class="brand-symbol">N</span><span>NEXT <b>PADEL</b><small>PADEL MANAGER</small></span></a>
+    <div class="side-label">GESTÃO</div>
+    <a class="side-link {% if request.url.path == '/' %}active{% endif %}" href="/"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v12h14V9M9 21v-7h6v7"/></svg></span> Dashboard</a>
+    <a class="side-link {% if request.url.path.startswith('/equipas') %}active{% endif %}" href="/equipas"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="7" r="3"/><path d="M2.5 19v-1.2A5.5 5.5 0 0 1 8 12.3a5.5 5.5 0 0 1 5.5 5.5V19M16 4.3a3 3 0 0 1 0 5.8M17 12.5a5.3 5.3 0 0 1 3.5 5V19"/></svg></span> Gerar Equipas</a>
+    <a class="side-link {% if request.url.path.startswith('/non-stops') %}active{% endif %}" href="/non-stops"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v3a4 4 0 0 1-8 0V4ZM8 6H4v1a4 4 0 0 0 4 4M16 6h4v1a4 4 0 0 1-4 4M12 11v5m-4 4h8m-7-4h6v4H9z"/></svg></span> Non Stops</a>
+    <a class="side-link {% if request.url.path.startswith('/jogadores') %}active{% endif %}" href="/jogadores"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M2.8 20v-1.1A6.2 6.2 0 0 1 9 12.7a6.2 6.2 0 0 1 6.2 6.2V20M16 5.2a3 3 0 0 1 0 5.7M17 13a5.2 5.2 0 0 1 4.2 5.1V20"/></svg></span> Jogadores</a>
+    <a class="side-link {% if request.url.path.startswith('/historico') %}active{% endif %}" href="/historico"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span> Histórico</a>
+    <div class="side-link side-link-disabled"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.8 3.1-.2-.1a1.7 1.7 0 0 0-1.8.1l-.2.1h-3.6l-.1-.2a1.7 1.7 0 0 0-1.6-1l-.2.1-3.1-1.8.1-.2a1.7 1.7 0 0 0-.1-1.8l-.1-.2v-3.6l.2-.1a1.7 1.7 0 0 0 1-1.6l-.1-.2 1.8-3.1.2.1a1.7 1.7 0 0 0 1.8-.1l.2-.1h3.6l.1.2a1.7 1.7 0 0 0 1.6 1l.2-.1 3.1 1.8-.1.2a1.7 1.7 0 0 0 .1 1.8l.1.2z"/></svg></span> Definições</div>
+    <div class="sidebar-note"><span class="status-dot"></span><div><b>Next Padel</b><small>Gestão de torneios</small></div></div>
+  </aside>
+  <main class="main-area">
+    <header class="topbar"><span>PADEL MANAGER</span><span class="topbar-right">NEXT PADEL <i></i></span></header>
+    <div class="page-content">{% block content %}{% endblock %}</div>
+  </main>
+</div>
+</body></html>
